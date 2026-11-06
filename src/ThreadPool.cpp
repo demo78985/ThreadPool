@@ -25,5 +25,15 @@ ThreadPool::ThreadPool(std::size_t threadCount) {
 }
 
 ThreadPool::~ThreadPool() {
+    {
+        std::lock_guard lock(m_mutex);
+        m_stop = true;
+    }
+    m_condition.notify_all();
 
+    for(auto& worker : m_workers){
+        if(worker.joinable()) {
+            worker.join();
+        }
+    }
 }
