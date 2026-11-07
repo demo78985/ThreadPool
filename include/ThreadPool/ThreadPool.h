@@ -7,6 +7,8 @@
 #include <queue>
 #include <thread>
 #include <vector>
+#include <stdexcept>
+#include <utility>
 
 class ThreadPool{
 public:
@@ -15,7 +17,12 @@ public:
     ~ThreadPool();
 
     template<typename Function>
-    void enqueue(Function&& task);
+    void enqueue(Function&& task){
+        std::lock_guard lock(m_mutex);
+        if(m_stop) {
+            throw std::runtime_error("Error: attempt to add a task during the completion phase");
+        }
+    }
 
 private:
     std::vector<std::thread> m_workers;
