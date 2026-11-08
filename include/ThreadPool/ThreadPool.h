@@ -18,10 +18,16 @@ public:
 
     template<typename Function>
     void enqueue(Function&& task){
-        std::lock_guard lock(m_mutex);
-        if(m_stop) {
-            throw std::runtime_error("Error: attempt to add a task during the completion phase");
+        {
+            std::lock_guard lock(m_mutex);
+            if(m_stop) {
+                throw std::runtime_error("Error: attempt to add a task during the completion phase");
+            }
+
+            m_tasks.emplace(std::forward<Function>(task));
         }
+
+        m_condition.notify_one();
     }
 
 private:

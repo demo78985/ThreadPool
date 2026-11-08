@@ -5,7 +5,7 @@ int main(){
     std::size_t threadCount;
     std::cout << "Enter workflow thread count: ";
     std::cin >> threadCount;
-    ThreadPool pool(4);
+    ThreadPool pool(threadCount);
 
     return 0;
 }
