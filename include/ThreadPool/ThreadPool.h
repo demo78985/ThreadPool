@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include <cstddef>
 #include <condition_variable>
 #include <functional>
@@ -9,6 +10,9 @@
 #include <vector>
 #include <stdexcept>
 #include <utility>
+#include <future>
+#include <memory>
+#include <type_traits>
 
 class ThreadPool{
 public:
@@ -17,14 +21,18 @@ public:
     ~ThreadPool();
 
     template<typename Function>
-    void enqueue(Function&& task){
+    std::future<std::invoke_result_t<Function>> enqueue(Function&& task){
+        using Result = std::invoke_result_t<Function>;
+        std::packaged_task<Result()> packagedTask(
+                std::forward<Function>(task)
+        );
         {
             std::lock_guard lock(m_mutex);
             if(m_stop) {
                 throw std::runtime_error("Error: attempt to add a task during the completion phase");
             }
 
-            m_tasks.emplace(std::forward<Function>(task));
+            m_tasks.emplace(packagedTask);
         }
 
         m_condition.notify_one();
