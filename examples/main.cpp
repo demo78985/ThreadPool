@@ -38,10 +38,17 @@ int main(){
     {
         ThreadPool pool(threadCount);
 
+        auto result = pool.enqueue([](){
+            return 42;
+        });
+
         pool.enqueue(sayHello);
         pool.enqueue(solveQuadratic);
         pool.enqueue(calculateFactorial);
+
+        std::cout << "Result: " << result.get() << std::endl;
     }
+
 
     auto end = std::chrono::steady_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end-start);

@@ -23,19 +23,25 @@ public:
     template<typename Function>
     std::future<std::invoke_result_t<Function>> enqueue(Function&& task){
         using Result = std::invoke_result_t<Function>;
-        std::packaged_task<Result()> packagedTask(
+        auto packagedTask = std::make_shared<std::packaged_task<Result()>>(
                 std::forward<Function>(task)
         );
+
+        std::future<Result> result = packagedTask->get_future();
         {
             std::lock_guard lock(m_mutex);
             if(m_stop) {
                 throw std::runtime_error("Error: attempt to add a task during the completion phase");
             }
 
-            m_tasks.emplace(packagedTask);
+
+            m_tasks.emplace([packagedTask](){
+                (*packagedTask)();
+            });
         }
 
         m_condition.notify_one();
+        return result;
     }
 
 private:
