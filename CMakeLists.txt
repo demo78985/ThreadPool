@@ -15,6 +15,10 @@ add_library(
         src/ThreadPool.cpp
 )
 
+target_compile_features(
+        ThreadPool PUBLIC cxx_std_20
+)
+
 target_include_directories(
         ThreadPool
         PUBLIC ${PROJECT_SOURCE_DIR}/include

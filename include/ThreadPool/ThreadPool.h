@@ -20,11 +20,13 @@ public:
 
     ~ThreadPool();
 
-    template<typename Function>
-    std::future<std::invoke_result_t<Function>> enqueue(Function&& task){
-        using Result = std::invoke_result_t<Function>;
+    template<typename Function, typename... Args>
+    std::future<std::invoke_result_t<Function, Args...>> enqueue(Function&& task, Args&&... args){
+        using Result = std::invoke_result_t<Function, Args...>;
         auto packagedTask = std::make_shared<std::packaged_task<Result()>>(
-                std::forward<Function>(task)
+                [fn = std::forward<Function>(task), ...capturedArgs = std::forward<Args>(args)]() mutable -> Result{
+                    return std::invoke(std::move(fn), std::move(capturedArgs)...);
+                }
         );
 
         std::future<Result> result = packagedTask->get_future();
