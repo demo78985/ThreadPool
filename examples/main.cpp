@@ -16,6 +16,14 @@ void printMessage(std::string message){
     std::cout << "Message: " << message << "\t" << std::this_thread::get_id() << std::endl;
 }
 
+int divideByZero(int a, int b){
+    if(b == 0){
+        throw std::runtime_error("Division by zero!");
+    }
+
+    return a / b;
+}
+
 std::pair<double, double> solveQuadratic(double a,double b,double c){
 
     double D = pow(b,2) - 4 * a * c;
@@ -52,12 +60,22 @@ int main(){
         pool.enqueue(calculateFactorial);
         auto result3 = pool.enqueue(printMessage, message);
         auto result4 = pool.enqueue(printNumber, std::move(number));
-
+        auto resultWithError = pool.enqueue(divideByZero, 10, 0);
+        try {
+            resultWithError.get();
+        }
+        catch(const std::exception& e){
+            std::cerr << e.what() << std::endl;
+        }
         auto [x1, x2] = result2.get();
         result1.get();
         result3.get();
         result4.get();
+        auto resultAfterError = pool.enqueue([](){
+            return 67;
+        });
 
+        std::cout << resultAfterError.get() << std::endl;
         std::cout << "x1 = " << x1 << "\tx2 = " << x2 << "\t" << std::this_thread::get_id() << std::endl;
     }
 
