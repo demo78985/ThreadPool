@@ -6,6 +6,7 @@ ThreadPool::ThreadPool(std::size_t threadCount) {
         throw std::invalid_argument("Error: invalid argument of thread count");
     }
     try {
+        m_workers.reserve(threadCount);
         for (std::size_t i = 0; i < threadCount; ++i) {
             m_workers.push_back(std::thread([this]() {
 
@@ -28,14 +29,12 @@ ThreadPool::ThreadPool(std::size_t threadCount) {
             }));
         }
     }
-    catch (const std::exception& e){
+    catch (...){
         {
             std::lock_guard lock(m_mutex);
             m_stop = true;
         }
         m_condition.notify_all();
-
-        std::cerr << e.what() << std::endl;
 
         for(auto& worker : m_workers){
             if(worker.joinable()) {

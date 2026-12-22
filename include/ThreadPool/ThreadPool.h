@@ -1,6 +1,5 @@
 #pragma once
 
-#include <iostream>
 #include <cstddef>
 #include <condition_variable>
 #include <functional>

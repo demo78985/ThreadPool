@@ -18,9 +18,20 @@ int main(){
         ThreadPool pool(threadCount);
         auto function = &multiply;
 
-        auto result = pool.enqueue(function, 2, 6);
+        auto result = pool.enqueue([]() {
+            std::this_thread::sleep_for(std::chrono::seconds(2));
+            return 42;
+        });
 
-        std::cout << "Result of References to fucntion:\t" << result.get() << std::endl;
+        result.wait();
+
+        std::cout << "Future valid after wait: "
+                  << result.valid() << std::endl;
+
+        std::cout << "Result: " << result.get() << std::endl;
+
+        std::cout << "Future valid after get: "
+                  << result.valid() << std::endl;
     }
 
 

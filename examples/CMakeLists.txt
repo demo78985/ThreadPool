@@ -8,3 +8,10 @@ target_link_libraries(
         PRIVATE
             ThreadPool
 )
+
+target_compile_options(
+        ThreadPoolExample PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+)
